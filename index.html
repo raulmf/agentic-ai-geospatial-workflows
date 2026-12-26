@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Civic location agents</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:4vw;background:#f4f6f3;color:#12333c;font:16px/1.5 system-ui,sans-serif}
+header,nav,form{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;font-size:13px;font-weight:650;letter-spacing:1px;color:#22675f}
+h1{font-size:clamp(34px,5vw,60px);letter-spacing:-.05em;line-height:1.04;margin:32px 0 12px}p{margin:0 0 22px}
+button,input,select{font:inherit;border:1px solid #bdceca;border-radius:8px;padding:11px 15px;background:white;color:inherit}button,select{cursor:pointer}button:hover,button[aria-pressed=true]{background:#103c47;color:white}form{margin:14px 0 26px}input{flex:1;min-width:220px}form button{background:#006b61;color:white}
+main{display:grid;grid-template-columns:1.65fr 1fr;border-radius:16px;overflow:hidden;background:white;box-shadow:0 6px 26px #17393510}
+svg{display:block;width:100%;height:100%;background:#e2eae4}article{padding:24px}h2{font-size:24px;line-height:1.2;margin:8px 0 14px}small{color:#35675e;font-weight:650}ul{padding:0;list-style:none}li{padding:10px 0;border-top:1px solid #dae4e2}footer{margin-top:16px;font-size:14px}summary{cursor:pointer}pre{white-space:pre-wrap} @media(max-width:780px){main{grid-template-columns:1fr}article{padding:18px}}
+</style>
+<header><span>◈ &nbsp; CIVIC LOCATION AGENTS</span><span id="source">SYNTHETIC DATA · JAN–JUN</span></header>
+<h1>City services on a map</h1>
+<p>Choose a perspective, then try a question in English or Spanish. Local rules select the map action. No LLM is called.</p>
+<nav aria-label="Perspective"></nav>
+<form><input aria-label="Map question" maxlength="180" required><button>Run query →</button></form>
+<main><svg viewBox="0 0 740 540" role="img" aria-label="Fictional town. Orange dots mark matching sites."></svg>
+<article aria-live="polite"></article></main>
+<footer>Orange dots show matches. The teal ring shows straight-line distance. Each grid square spans 100 m. This fictional map is for demonstration only.
+<details><summary>Use a different snapshot</summary>Load a synthetic JSON export from the BigQuery example. <input id="upload" type="file" accept=".json"><span id="status"></span></details></footer>
+<script src="planner.js"></script>
+<script>
+const $=q=>document.querySelector(q), field=$('form input'),map=$('svg')
+const samples=[['Municipal staff','Where are reports recurring?'],['Residents','Show reports within 180 m of Market Square'],['Businesses','Check deliveries within 0.3 km of Market Square']]
+const copy={
+ recurrence:['Recurring issues','Sites with reports in at least four of six months. Review these for maintenance.'],
+ nearby:['June reports','Review reported issues near the selected landmark.'],
+ access:['Delivery review','Check June roadworks reports before planning deliveries. A report does not establish a closure.']
+}
+let data=Civic.counts
+function draw(){
+ const p=Civic.plan(field.value),rows=p?Civic.run(p,data):[],o=p&&Civic.sites[p.origin]
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(p?.tool===Object.keys(copy)[i])))
+ map.innerHTML='<defs><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M0 100V0H100" fill="none" stroke="#bfd1c8" stroke-width="2"/></pattern></defs><rect width="740" height="540" fill="url(#grid)"/><path d="M0 85 Q155 245 340 115T740 85" fill="none" stroke="#95cfdc" stroke-width="42"/><path d="M0 300H740M0 160H740M0 460H740M80 0V540M190 0V540M360 0V540M460 0V540M620 0V540" stroke="white" stroke-width="12"/>'
+ if(o)map.innerHTML+='<circle cx="'+o.x+'" cy="'+o.y+'" r="'+p.radius+'" stroke="#006b61" stroke-width="3" fill="#009887" fill-opacity=".09"/>'
+ for(const s of Civic.sites){
+ const hit=rows.some(r=>s.id===r.id)
+ map.innerHTML+='<g transform="translate('+s.x+' '+s.y+')"><circle r="'+(hit?12:7)+'" fill="'+(hit?'#d45316':'#607c80')+'" stroke="white" stroke-width="3"/><text y="'+(s.id===1?35:-20)+'" text-anchor="middle" font-size="17" font-weight="650" fill="#133b41" stroke="white" stroke-width="4" paint-order="stroke">'+s.name+'</text></g>'
+ }
+ $('article').innerHTML=p?'<small>'+rows.length+' MATCHING SITES</small><h2>'+copy[p.tool][0]+'</h2><p>'+copy[p.tool][1]+'</p><ul>'+rows.map(r=>'<li><strong>'+r.name+'</strong><br>'+r.type+' · '+(o?Math.round(r.distance)+' m · '+r.june+' in June':r.months+' months · '+r.total+' reports')+'</li>').join('')+'</ul><details><summary>Inspect the action</summary><pre>'+JSON.stringify(p,null,2)+'</pre></details>':'<h2>Try one map action</h2>Ask for recurring reports, or include a mapped place and a distance from 1 to 1,000 m. For example, “Avisos cerca de West Gate en un radio de 200 m”.'
+}
+samples.forEach(([label,q])=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>{field.value=q;draw()};$('nav').append(b)})
+$('form').onsubmit=e=>{e.preventDefault();draw()}
+$('#upload').onchange=async e=>{try{const f=e.target.files[0];if(!f||f.size>10000)throw Error();const v=JSON.parse(await f.text());Civic.run({tool:'recurrence'},v);data=v;$('#source').textContent='IMPORTED COUNTS · JAN–JUN';$('#status').textContent='Loaded';draw()}catch{$('#status').textContent='Invalid snapshot. Previous data retained.'}}
+$('nav button').click()
+</script></html>
