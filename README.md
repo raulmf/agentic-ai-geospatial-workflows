@@ -6,11 +6,17 @@ Which streets receive less cleaning service than expected? Where do residents re
 
 ## Street cleaning and incident review with DuckDB and Parquet
 
-**Street-cleaning coverage.** The municipal application uses time-stamped GPS positions from cleaning vehicles to reconstruct their routes and calculate street-level coverage indicators (KPIs). Supervisors can use a spatial digital twin to locate streets with low scores and review the recorded passes. Coverage estimates where vehicles operated. GPS alone cannot measure how clean a street is.
+**Street-cleaning performance.** The application integrates with Madrid’s Geoportal, the municipality’s authoritative source for geospatial data. It reconstructs cleaning vehicle routes from historical GPS positions and applies a specified cleaning width along each route to estimate the surface swept.
+
+For each street, the application intersects those swaths with the street’s mapped surface. The performance indicator is the percentage of that surface covered during the period under review.
+
+**Estimated coverage (%) = 100 × area of the street covered by one or more swaths ÷ total street surface area**
+
+For example, if the swaths cover 750 m² of a 1,000 m² street, estimated coverage is 75%. Overlapping passes count once. This measure estimates the extent of cleaning from vehicle movements and the assumed width. It does not measure how much dirt was removed.
 
 **Incident review.** If a resident reports that a cleaning truck struck their car, staff can search the fleet’s GPS records by location, date and time. A matching position helps identify which vehicle to investigate. Gaps between GPS readings can leave uncertainty, and proximity alone cannot confirm a collision or assign responsibility.
 
-**What you can try here.** The public demo isolates the route analysis step. It uses fictional tracks and streets and carries the selected route and buffer across commands. The full KPI dashboard, digital twin and incident search are outside this demo.
+**What you can try here.** The public demo uses fictional tracks and streets to check which street lines intersect a route buffer. It remembers the selected route and buffer across commands. It omits the Geoportal connection, street-surface percentage calculation and incident search.
 
 | Command | Tool | Result |
 | --- | --- | --- |
