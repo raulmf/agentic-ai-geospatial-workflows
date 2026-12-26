@@ -1,12 +1,16 @@
 # Agentic AI design patterns for geospatial workflows
 
-How can a city assistant remember which vehicle a dispatcher selected, apply a new search distance and explain which streets are affected? I built two interactive prototypes to demonstrate tool selection, conversational state and spatial analysis for public services.
+Which streets are receiving less cleaning service than expected? Was a cleaning vehicle near a reported incident at the time it happened? I built two municipal service prototypes to explore how an assistant can select spatial tools and carry context across follow-up questions.
 
 **[Download both demos](https://github.com/raulmf/agentic-ai-geospatial-workflows/archive/refs/heads/main.zip)** and extract the ZIP. Open **routes.html** for the DuckDB workflow or **index.html** for municipal service reports. Both run offline with synthetic data. The planners use explicit rules so demonstrations are repeatable and consume no LLM tokens.
 
-## DuckDB and Parquet route assistant
+## Street cleaning and incident review with DuckDB and Parquet
 
-Imagine a street maintenance team reviewing a vehicle’s route before contacting businesses along the corridor. The assistant carries context from one command to the next.
+**Street-cleaning coverage.** The municipal application uses time-stamped GPS positions from cleaning vehicles to reconstruct their routes and calculate street-level coverage indicators (KPIs). Supervisors can use a spatial digital twin to locate streets with low scores and review the recorded passes. Coverage estimates where vehicles operated. GPS alone cannot measure how clean a street is.
+
+**Incident review.** If a resident reports that a cleaning truck struck their car, staff can search the fleet’s GPS records by location, date and time. A matching position helps identify which vehicle to investigate. Gaps between GPS readings can leave uncertainty, and proximity alone cannot confirm a collision or assign responsibility.
+
+**What you can try here.** The public demo isolates the route analysis step. It uses fictional tracks and streets and carries the selected route and buffer across commands. The full KPI dashboard, digital twin and incident search are outside this demo.
 
 | Command | Tool | Result |
 | --- | --- | --- |
