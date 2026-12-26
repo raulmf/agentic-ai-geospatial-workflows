@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Civic location agents</title>
+<title>Agentic AI · Geospatial workflows</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:4vw;background:#f4f6f3;color:#12333c;font:16px/1.5 system-ui,sans-serif}
 header,nav,form{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;font-size:13px;font-weight:650;letter-spacing:1px;color:#22675f}
@@ -9,8 +9,8 @@ button,input,select{font:inherit;border:1px solid #bdceca;border-radius:8px;padd
 main{display:grid;grid-template-columns:1.65fr 1fr;border-radius:16px;overflow:hidden;background:white;box-shadow:0 6px 26px #17393510}
 svg{display:block;width:100%;height:100%;background:#e2eae4}article{padding:24px}h2{font-size:24px;line-height:1.2;margin:8px 0 14px}small{color:#35675e;font-weight:650}ul{padding:0;list-style:none}li{padding:10px 0;border-top:1px solid #dae4e2}footer{margin-top:16px;font-size:14px}summary{cursor:pointer}pre{white-space:pre-wrap} @media(max-width:780px){main{grid-template-columns:1fr}article{padding:18px}}
 </style>
-<header><span>◈ &nbsp; CIVIC LOCATION AGENTS</span><span id="source">SYNTHETIC DATA · JAN–JUN</span></header>
-<h1>City services on a map</h1>
+<header><span>◈ &nbsp; GEOSPATIAL WORKFLOWS</span><span id="source">SYNTHETIC DATA · JAN–JUN</span></header>
+<p><a href="routes.html">Try the DuckDB route assistant →</a></p><h1>City services on a map</h1>
 <p>Choose a perspective, then try a question in English or Spanish. Local rules select the map action. No LLM is called.</p>
 <nav aria-label="Perspective"></nav>
 <form><input aria-label="Map question" maxlength="180" required><button>Run query →</button></form>
@@ -44,3 +44,4 @@ $('form').onsubmit=e=>{e.preventDefault();draw()}
 $('#upload').onchange=async e=>{try{const f=e.target.files[0];if(!f||f.size>10000)throw Error();const v=JSON.parse(await f.text());Civic.run({tool:'recurrence'},v);data=v;$('#source').textContent='IMPORTED COUNTS · JAN–JUN';$('#status').textContent='Loaded';draw()}catch{$('#status').textContent='Invalid snapshot. Previous data retained.'}}
 $('nav button').click()
 </script></html>
+

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DuckDB route assistant</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:4vw;background:#f4f6f3;color:#12333c;font:16px/1.5 system-ui,sans-serif}
+header,nav,form{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;font-size:13px;font-weight:650;letter-spacing:1px;color:#22675f}
+h1{font-size:clamp(34px,5vw,60px);letter-spacing:-.05em;line-height:1.04;margin:32px 0 12px}p{margin:0 0 22px}
+button,input,select{font:inherit;border:1px solid #bdceca;border-radius:8px;padding:11px 15px;background:white;color:inherit}button,select{cursor:pointer}button:hover,button[aria-pressed=true]{background:#103c47;color:white}form{margin:14px 0 26px}input{flex:1;min-width:220px}form button{background:#006b61;color:white}
+main{display:grid;grid-template-columns:1.65fr 1fr;border-radius:16px;overflow:hidden;background:white;box-shadow:0 6px 26px #17393510}
+svg{display:block;width:100%;height:100%;background:#e2eae4}article{padding:24px}h2{font-size:24px;line-height:1.2;margin:8px 0 14px}small{color:#35675e;font-weight:650}ul{padding:0;list-style:none}li{padding:10px 0;border-top:1px solid #dae4e2}footer{margin-top:16px;font-size:14px}summary{cursor:pointer}pre{white-space:pre-wrap} @media(max-width:780px){main{grid-template-columns:1fr}article{padding:18px}}
+</style>
+<header><a href="index.html">← City services</a><span>DUCKDB · SYNTHETIC TRACKS</span></header>
+<h1>Which streets are near the route?</h1>
+<p>Choose a vehicle, set a corridor width on each side, then check nearby streets. Try the shortcuts or type a command.</p>
+<nav><button>Route A</button><button>Route B</button><button>Buffer 25 m</button><button>Buffer 40 m</button><button>List streets</button><button>Reset</button></nav>
+<form><input aria-label="Route command" placeholder="Show route A" required maxlength="120"><button>Run →</button></form>
+<main><svg viewBox="0 0 700 540" role="img" aria-label="Blue route, teal corridor and orange matching streets"></svg>
+<article aria-live="polite"></article></main>
+<footer>Blue line · recorded route &nbsp; / &nbsp; Teal area · buffer &nbsp; / &nbsp; Orange lines · matching streets
+<p>Distances come from a local DuckDB snapshot. Zero means the route touches or crosses the street. Proximity does not prove that the vehicle travelled along it.</p></footer>
+<script src="tracks.js"></script>
+<script>
+let unit=null, radius=null, matches=false
+const find=s=>document.querySelector(s)
+function act(q){
+ const s=q.toLowerCase().trim()
+ const route=s.match(/^(?:show |ver )?(?:route|ruta) ([ab])$/)
+ const buffer=s.match(/^(?:buffer|corredor) (\d{1,3})\s*(?:m|metros|meters)$/)
+ let msg=''
+ if(route){unit=route[1].toUpperCase();radius=null;matches=false}
+ else if(s==='reset'||s==='reiniciar'){unit=null;radius=null;matches=false}
+ else if(!unit)msg='Select Route A or Route B first.'
+ else if(buffer && +buffer[1]>=1 && +buffer[1]<=100){radius=+buffer[1];matches=false}
+ else if(/^(list streets|calles|listar calles)$/.test(s)){
+   if(radius)matches=true
+   else msg='Choose a buffer first.'
+ }else msg='Try “Ruta B”, “Corredor 35 m” or “Listar calles”. Use 1–100 m.'
+ const track=routes.tracks[unit]
+ const hits=matches?track.gaps.filter(([,d])=>d<=radius):[]
+ let art='<rect width="700" height="540" fill="#e2ece7"/>'
+ if(radius)art+='<polyline points="'+track.points.join(' ')+'" fill="none" stroke="#52c6af" opacity=".45" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+2*radius+'"/>'
+ for(const [name,x,y,a,b] of routes.streets){
+  const color=hits.some(([n])=>n===name)?'#cb5316':'#829c9c'
+  art+='<path d="M'+x+' '+y+'L'+a+' '+b+'" stroke="'+color+'" stroke-width="8"/><text x="'+(x+8)+'" y="'+(y-10)+'" font-size="18" fill="#133b41">'+name+'</text>'
+ }
+ if(track){
+  art+='<polyline points="'+track.points.join(' ')+'" fill="none" stroke="#115494" stroke-width="5"/>'
+  for(const [x,y] of track.points)art+='<circle cx="'+x+'" cy="'+y+'" r="7" fill="#115494" stroke="white" stroke-width="2"/>'
+ }
+ find('svg').innerHTML=art
+ find('article').innerHTML='<small>'+(unit?'ROUTE '+unit:'NO ROUTE')+(radius?' · '+radius+' m':'')+'</small><h2>'+(matches?hits.length+' streets in range':radius?'Corridor ready':unit?'Route loaded':'Start with a route')+'</h2><p>'+(msg||(!unit?'Choose a synthetic vehicle.':!radius?'Try Buffer 25 m.':!matches?'Select List streets to run the proximity check.':'Change the buffer and list streets again to compare.'))+'</p><ul>'+hits.map(([n,d])=>'<li>'+n+' · '+Number(d.toFixed(1))+' m</li>').join('')+'</ul><small>Active tools</small><br>'+(unit?'load_track':'Waiting for input')+(radius?' → buffer':'')+(matches?' → intersect_streets':'')
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>act(b.textContent))
+find('form').onsubmit=e=>{e.preventDefault();act(find('input').value);find('input').value=''}
+act('Route A')
+</script></html>

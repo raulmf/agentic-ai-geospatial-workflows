@@ -1,10 +1,34 @@
-# Civic Location Agents
+# Agentic AI design patterns for geospatial workflows
 
-How could a city use location intelligence to give different people useful answers from the same service reports? This interactive prototype explores that question for a municipality where software agents help people use public services.
+How can a city assistant remember which vehicle a dispatcher selected, apply a new search distance and explain which streets are affected? I built two interactive prototypes to demonstrate tool selection, conversational state and spatial analysis for public services.
 
-[Download the demo](https://github.com/raulmf/civic-location-agents/archive/refs/heads/main.zip), extract the folder and open **index.html**. The map runs offline. All places, distances and reports are fictional.
+**[Download both demos](https://github.com/raulmf/agentic-ai-geospatial-workflows/archive/refs/heads/main.zip)** and extract the ZIP. Open **routes.html** for the DuckDB workflow or **index.html** for municipal service reports. Both run offline with synthetic data. The planners use explicit rules so demonstrations are repeatable and consume no LLM tokens.
 
-## Three ways to explore the same city
+## DuckDB and Parquet route assistant
+
+Imagine a street maintenance team reviewing a vehicle’s route before contacting businesses along the corridor. The assistant carries context from one command to the next.
+
+| Command | Tool | Result |
+| --- | --- | --- |
+| Route A | `load_track` | Select four chronological positions and clear any previous buffer. |
+| Buffer 25 m | `buffer` | Draw a 25 m corridor on either side of the active route. |
+| List streets | `intersect_streets` | Gate and Lime intersect the corridor. |
+| Buffer 40 m → List streets | Repeat with a wider area | Oak and River now qualify at 35 m and 40 m. |
+
+Try **Ruta B**, **Corredor 35 m**, then **Listar calles**. Switching routes invalidates the previous buffer. The assistant asks for missing prerequisites before running the next tool.
+
+[Python and DuckDB](routes.py) generate temporary Parquet vehicle observations, order them by time and use SQL window functions to construct segments. For this fictional grid, all segments are horizontal or vertical. The minimum distance between their bounding boxes is therefore exact. For general street geometry, use a spatial geometry engine. A nearby street does not establish that the vehicle drove on it.
+
+The [browser](routes.html) uses the [precomputed distances](tracks.js) to filter by radius. To rebuild them with Python and run the workflow tests with Node.js, run these commands from the extracted folder.
+
+```sh
+python -m pip install duckdb
+python routes.py
+node test-routes.js
+node test.js
+```
+
+## Municipal service reports and BigQuery
 
 Choose a perspective and click **Run query** after editing its example. Open **Inspect the action** to see how the planner interpreted your question.
 
@@ -42,3 +66,4 @@ Open **Use a different snapshot** and select counts.json. The file contains nine
 ## Testing
 
 Run `node test.js` with Node.js 18 or later to check the three workflows, Spanish input, distance conversion, invalid actions and empty results. No npm dependencies are required.
+
