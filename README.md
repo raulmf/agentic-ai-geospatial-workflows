@@ -1,6 +1,6 @@
 # Agentic AI design patterns for geospatial workflows
 
-Which streets are receiving less cleaning service than expected? Was a cleaning vehicle near a reported incident at the time it happened? I built two municipal service prototypes to explore how an assistant can select spatial tools and carry context across follow-up questions.
+Which streets receive less cleaning service than expected? Where do residents repeatedly report problems? I built two municipal service prototypes to explore how an assistant can select spatial tools and carry context across follow-up questions.
 
 **[Download both demos](https://github.com/raulmf/agentic-ai-geospatial-workflows/archive/refs/heads/main.zip)** and extract the ZIP. Open **routes.html** for the DuckDB workflow or **index.html** for municipal service reports. Both run offline with synthetic data. The planners use explicit rules so demonstrations are repeatable and consume no LLM tokens.
 
@@ -32,7 +32,13 @@ node test-routes.js
 node test.js
 ```
 
-## Municipal service reports and BigQuery
+## Exploring citizen complaints with Google BigQuery
+
+I downloaded a full year of citizen complaints and incident reports from the City of Madrid’s open data portal. I loaded the georeferenced records into Google BigQuery, which serves as the application’s spatial data warehouse.
+
+Municipal staff can ask questions in plain language. For example, “How many incidents did residents report in each district in March?” or “Where did complaints recur across several months?” The agent uses procedural rules to select a query and extract parameters such as the month and geographic grouping. The backend runs the query against BigQuery and the application maps the results by district, square grid or H3 hexagon.
+
+**Public demo.** The offline version below uses six months of fictional reports. It illustrates the decision process without connecting to the original warehouse or distributing the source records.
 
 Choose a perspective and click **Run query** after editing its example. Open **Inspect the action** to see how the planner interpreted your question.
 
@@ -54,7 +60,7 @@ I use procedural rules for repeatable demonstrations that anyone can share witho
 
 A future LLM could handle paraphrases, ask clarifying questions and resolve follow-ups such as “What about within half that distance?” It would propose the same structured actions. The application would validate the tool, site and radius before execution. Calculations would stay in code. The model would have no direct SQL access.
 
-## Optional Google BigQuery example
+## Optional BigQuery exercise with synthetic data
 
 The public version uses a snapshot so viewers can run the demo without an account. [The SQL example](reports.sql) generates a second synthetic dataset in BigQuery and groups reports by site and month. [The Python exporter](export.py) retrieves those counts outside the browser.
 
