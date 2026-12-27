@@ -4,9 +4,11 @@ Which streets receive less cleaning service than expected? Where do residents re
 
 **[Download the PowerPoint with embedded videos](https://github.com/raulmf/agentic-ai-geospatial-workflows/releases/download/municipal-ai-demos-2026-06-18/MIL_IA_Gestion_Municipal_20260618_github.pptx)** (164 MB, in Spanish). Open the file in desktop PowerPoint and start **Slide Show**. Slides **3–6** show citizen reports in BigQuery. Slides **8–14** show street cleaning and incident review with DuckDB.
 
-**[Download both interactive demos](https://github.com/raulmf/agentic-ai-geospatial-workflows/archive/refs/heads/main.zip)** and extract the ZIP. Open **routes.html** for the DuckDB workflow or **index.html** for municipal service reports. Both run offline with synthetic data. The planners use explicit rules so demonstrations are repeatable and consume no LLM tokens.
-
 ## Street cleaning and incident review with DuckDB and Parquet
+
+![Architecture diagram showing the rule-based agent, ArcGIS frontend, backend API and DuckDB](docs/images/duckdb-architecture.png)
+
+*The agent selects layers and filters from the request. The API runs SQL in DuckDB and returns the results to the ArcGIS map.*
 
 **Street-cleaning performance.** The application integrates with Madrid’s Geoportal, the municipality’s authoritative source for geospatial data. It reconstructs cleaning vehicle routes from historical GPS positions and applies a specified cleaning width along each route to estimate the surface swept.
 
@@ -31,7 +33,7 @@ Try **Ruta B**, **Corredor 35 m**, then **Listar calles**. Switching routes inva
 
 [Python and DuckDB](routes.py) generate temporary Parquet vehicle observations, order them by time and use SQL window functions to construct segments. For this fictional grid, all segments are horizontal or vertical. The minimum distance between their bounding boxes is therefore exact. For general street geometry, use a spatial geometry engine. A nearby street does not establish that the vehicle drove on it.
 
-The [browser](routes.html) uses the [precomputed distances](tracks.js) to filter by radius. To rebuild them with Python and run the workflow tests with Node.js, run these commands from the extracted folder.
+The [browser](routes.html) uses the [precomputed distances](tracks.js) to filter by radius. To rebuild them with Python and run the workflow tests with Node.js, run these commands from the repository root.
 
 ```sh
 python -m pip install duckdb
@@ -45,6 +47,10 @@ node test.js
 I downloaded a full year of citizen complaints and incident reports from the City of Madrid’s open data portal. I loaded the georeferenced records into Google BigQuery, which serves as the application’s spatial data warehouse.
 
 Municipal staff can ask questions in plain language. For example, “How many incidents did residents report in each district in March?” or “Where did complaints recur across several months?” The agent uses procedural rules to select a query and extract parameters such as the month and geographic grouping. The backend runs the query against BigQuery and the application maps the results by district, square grid or H3 hexagon.
+
+![Map of Madrid with blue H3 hexagons and a sidebar showing the 2025 citizen report query](docs/images/bigquery-h3-madrid.png)
+
+*The agent groups Madrid’s 670,703 reports from 2025 into 105 H3 cells. Darker cells show where residents submitted more reports.*
 
 **Public demo.** The offline version below uses six months of fictional reports. It illustrates the decision process without connecting to the original warehouse or distributing the source records.
 
