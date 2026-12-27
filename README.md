@@ -1,25 +1,8 @@
 # Agentic AI design patterns for geospatial workflows
 
-How does a map know what “that route” means in a follow-up question? I built two municipal service prototypes that select spatial tools, carry state across requests and give staff evidence they can check. The Madrid workflows use explicit planning rules and run without an LLM.
+Which streets receive less cleaning service than expected? Where do residents repeatedly report problems? I built two municipal service prototypes to explore how an assistant can select spatial tools and carry context across follow-up questions.
 
-## Watch the workflows
-
-Select a thumbnail to open or download the MP4. The videos are silent, with English prompts and explanations.
-
-| Madrid · BigQuery | Madrid · DuckDB | Segovia · 3D transit |
-| --- | --- | --- |
-| [![Citizen reports on a map of Madrid, 34 seconds](media/bigquery.jpg)](https://raw.githubusercontent.com/raulmf/agentic-ai-geospatial-workflows/main/media/bigquery.mp4) | [![Street cleaning and incident review, 48 seconds](media/duckdb.jpg)](https://raw.githubusercontent.com/raulmf/agentic-ai-geospatial-workflows/main/media/duckdb.mp4) | [![Bus stop and line in a 3D scene, 20 seconds](media/transit.jpg)](https://raw.githubusercontent.com/raulmf/agentic-ai-geospatial-workflows/main/media/transit.mp4) |
-| Group **670,703 reports** by district, S2 cell and H3 hexagon. Check which areas have reports every month. | Reuse a selected route to estimate street coverage. See how a different time window changes an incident search. | Follow up on a stop lookup by asking for the full bus line. This separate example is available on video only. |
-
-The recordings show the original prototypes. I paraphrased the prompts in English, removed identifying details and replaced the incident records with counts.
-
-**[Download the videos and both interactive demos](https://github.com/raulmf/agentic-ai-geospatial-workflows/archive/refs/heads/main.zip)** and extract the ZIP. Open **videos.html** for chapter-by-chapter playback, **routes.html** for the route assistant or **index.html** for citizen reports. The interactive demos use synthetic data and work offline.
-
-## Engineering decisions you can test
-
-- **Separate planning from execution.** Ask for deliveries within 0.3 km of Market Square. [The planner](planner.js) chooses `access` and converts the radius to 300 metres. The executor checks the action and its parameters before filtering the data. [Tests](test.js) cover ambiguous requests and unsupported actions.
-- **Invalidate stale state.** Switch routes after setting a buffer. [The route assistant](routes.html) clears the old corridor so the next street query requires a new width. [The route tests](test-routes.js) exercise that sequence in English and Spanish.
-- **Keep spatial calculations in code.** [DuckDB SQL](routes.py) orders observations from Parquet and computes route-to-street distances. [The BigQuery example](reports.sql) aggregates a separate set of synthetic reports for a reproducible snapshot.
+**[Download both demos](https://github.com/raulmf/agentic-ai-geospatial-workflows/archive/refs/heads/main.zip)** and extract the ZIP. Open **routes.html** for the DuckDB workflow or **index.html** for municipal service reports. Both run offline with synthetic data. The planners use explicit rules so demonstrations are repeatable and consume no LLM tokens.
 
 ## Street cleaning and incident review with DuckDB and Parquet
 
