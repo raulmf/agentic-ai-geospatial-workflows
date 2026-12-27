@@ -2,7 +2,9 @@
 
 Which streets receive less cleaning service than expected? Where do residents repeatedly report problems? I built two municipal service prototypes to explore how an assistant can select spatial tools and carry context across follow-up questions.
 
-**[Download both demos](https://github.com/raulmf/agentic-ai-geospatial-workflows/archive/refs/heads/main.zip)** and extract the ZIP. Open **routes.html** for the DuckDB workflow or **index.html** for municipal service reports. Both run offline with synthetic data. The planners use explicit rules so demonstrations are repeatable and consume no LLM tokens.
+**[Download the PowerPoint with embedded videos](https://github.com/raulmf/agentic-ai-geospatial-workflows/releases/download/municipal-ai-demos-2026-06-18/MIL_IA_Gestion_Municipal_20260618_github.pptx)** (164 MB, in Spanish). Open the file in desktop PowerPoint and start **Slide Show**. Slides **3–6** show citizen reports in BigQuery. Slides **8–14** show street cleaning and incident review with DuckDB.
+
+**[Download both interactive demos](https://github.com/raulmf/agentic-ai-geospatial-workflows/archive/refs/heads/main.zip)** and extract the ZIP. Open **routes.html** for the DuckDB workflow or **index.html** for municipal service reports. Both run offline with synthetic data. The planners use explicit rules so demonstrations are repeatable and consume no LLM tokens.
 
 ## Street cleaning and incident review with DuckDB and Parquet
 
